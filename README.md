@@ -1,3 +1,14 @@
+---
+title: ごろごろ執筆会議
+emoji: "🐾"
+colorFrom: blue
+colorTo: green
+sdk: gradio
+sdk_version: 6.11.0
+app_file: app.py
+pinned: false
+---
+
 # ごろごろ執筆会議
 
 ニュースを起点に、ブログのネタ出しと構成作成を行う Gradio アプリです。
@@ -74,13 +85,52 @@ python app.py
 $env:GITHUB_MODEL = "meta/Llama-3.3-70B-Instruct"
 ```
 
-## Hugging Face Spaces で公開する場合
+## Hugging Face Spaces 公開手順（必須設定つき）
 
-1. このリポジトリを Space に配置
-2. Space の `Settings` -> `Variables and secrets` で以下を設定
-   - `GITHUB_TOKEN`（Secret）
-   - 必要なら `GITHUB_MODEL`（Variable か Secret）
-3. Space を再起動
+### 1. Space 作成時の選択
+
+- SDK: Gradio
+- Visibility: Public または Private（どちらでも可）
+- Hardware: CPU Basic で開始可能
+
+### 2. Space に必要なファイル
+
+- app.py
+- requirements.txt
+- README.md（このファイル）
+
+この README 冒頭の YAML 設定で、Space が以下を認識します。
+
+- sdk: gradio
+- app_file: app.py
+- sdk_version: 6.11.0
+
+### 3. Settings -> Variables and secrets の設定
+
+Secrets（推奨）
+
+- Name: GITHUB_TOKEN
+- Value: GitHub Models を呼び出せる新しいトークン
+
+Variables（任意）
+
+- Name: GITHUB_MODEL
+- Value: meta/Llama-3.3-70B-Instruct
+
+### 4. 再起動と動作確認
+
+1. Space を Restart
+2. App を開いて「ニュースを拾う」->「構成を作る」を実行
+3. 状態欄に以下のどちらかが出ることを確認
+  - 生成: GitHub Models（接続成功）
+  - 生成: ローカルテンプレ生成（フォールバック）
+
+### 5. Build に失敗する時の確認順
+
+1. requirements.txt の依存解決エラーがないか
+2. app.py が存在するか
+3. README の先頭 YAML が壊れていないか
+4. Secret 名が GITHUB_TOKEN と完全一致しているか
 
 ## セキュリティ注意
 
@@ -109,6 +159,18 @@ if ($env:GITHUB_TOKEN) { "SET" } else { "EMPTY" }
 ```
 
 - 画面の状態欄で `生成: GitHub Models` になっているか確認
+
+### 2-1) Hugging Face で Models に接続できない
+
+- Space の Secrets に GITHUB_TOKEN が入っているか確認
+- トークンを再発行した場合は、Space 側も最新値へ更新
+- Secret 更新後は Space を Restart
+
+### 2-2) GitHub Actions で Space へデプロイする場合
+
+- これは別トークン（Hugging Face トークン）を GitHub Secrets に入れる
+- GitHub Models 用の GITHUB_TOKEN とは用途が別
+- Space でアプリを動かすだけなら GitHub Actions は必須ではない
 
 ### 3) 文字化けして見える
 
