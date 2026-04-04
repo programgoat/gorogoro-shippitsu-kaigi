@@ -18,4 +18,5 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_goronyanAI }}
         run: |
           # ユーザー名: programgoat / スペース名: gorogoro-shippitsu-kaigi
-          git push --force https://programgoat:$HF_TOKEN@huggingface.co/spaces/goronyanAI/gorogoro-shippitsu-kaigi main
+          git push --force https://programgoat:$HF_TOKEN@huggingface.co/spaces/programgoat/gorogoro-shippitsu-kaigi main
+
