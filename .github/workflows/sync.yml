@@ -1,0 +1,21 @@
+name: Sync to Hugging Face hub
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  sync-to-hub:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+          lfs: true
+      - name: Push to hub
+        env:
+          # GitHubのSecretに保存した名前に合わせる
+          HF_TOKEN: ${{ secrets.HF_goronyanAI }}
+        run: |
+          # ユーザー名: programgoat / スペース名: gorogoro-shippitsu-kaigi
+          git push --force https://programgoat:$HF_TOKEN@huggingface.co/spaces/goronyanAI/gorogoro-shippitsu-kaigi main
