@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import os
 import random
-import socket
 from dataclasses import dataclass
 
 import feedparser
@@ -343,11 +342,16 @@ def suggest_with_mode(
     return news, news_markdown, outline_markdown, copy_text, status
 
 
-def pick_free_port() -> int:
-    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as sock:
-        sock.bind(("127.0.0.1", 0))
-        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
-        return int(sock.getsockname()[1])
+def get_launch_settings() -> tuple[str, int, bool]:
+    port = int(os.getenv("PORT", "7860"))
+    is_spaces = bool(
+        os.getenv("SPACE_ID")
+        or os.getenv("HF_SPACE_ID")
+        or os.getenv("SYSTEM") == "spaces"
+    )
+    server_name = "0.0.0.0" if is_spaces else "127.0.0.1"
+    inbrowser = not is_spaces
+    return server_name, port, inbrowser
 
 
 with gr.Blocks(title=APP_TITLE) as demo:
@@ -404,11 +408,11 @@ with gr.Blocks(title=APP_TITLE) as demo:
 
 
 if __name__ == "__main__":
-    port = pick_free_port()
-    print(f"Starting local app at http://127.0.0.1:{port}")
+    server_name, port, inbrowser = get_launch_settings()
+    print(f"Starting local app at http://{server_name}:{port}")
     demo.launch(
         theme=gr.themes.Soft(),
-        server_name="127.0.0.1",
+        server_name=server_name,
         server_port=port,
-        inbrowser=True,
+        inbrowser=inbrowser,
     )
